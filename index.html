@@ -31,6 +31,11 @@ a{color:inherit}
 .vd.ok{color:var(--ok)}.vd.edge{color:var(--edge)}.vd.no{color:var(--no)}.vd.idle{color:var(--pmute)}
 .why{margin:6px 0 14px;color:var(--pink)}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.figs.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.figs em.pc{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--pink);margin-top:3px;line-height:1.2}
+.figs em.pc.w{color:var(--edge)}.figs em.pc.x{color:var(--no)}
+.figs em.pc:empty{display:none}
+.figs [hidden],.leg [hidden]{display:none}
 .figs div{background:var(--pan2);border-radius:10px;padding:8px 10px}
 .figs b{display:block;font:700 clamp(22px,3vw,28px)/1.1 'Roboto Condensed',sans-serif;white-space:nowrap}
 .figs span{font-size:13px;color:var(--pmute)}
@@ -189,6 +194,7 @@ h2{font-size:21px;margin:18px 0 8px}
 .idr b{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.bar,.sw input,.sw input::after,.bar2{transition:none}}
+@media(max-width:340px){.figs b{font-size:18px}}
 </style>
 </head>
 <body>
@@ -245,14 +251,14 @@ h2{font-size:21px;margin:18px 0 8px}
 <section class="res" aria-live="polite">
 <p class="vd idle" id="vd">Выберите приборы</p>
 <p class="why" id="why">Отметьте, что хотите включить одновременно.</p>
-<div class="figs">
-<div><span>Обычная работа</span><b class="num" id="fRun">0</b></div>
-<div><span>Пик работы</span><b class="num" id="fTop">0</b></div>
-<div><span>Бросок при включении</span><b class="num" id="fSg">0</b></div>
+<div class="figs" id="figs">
+<div><span>Обычная работа</span><b class="num" id="fRun">0</b><em class="pc" id="pRun"></em></div>
+<div><span>Пик работы</span><b class="num" id="fTop">0</b><em class="pc" id="pTop"></em></div>
+<div id="fSgBox"><span>Бросок при включении</span><b class="num" id="fSg">0</b><em class="pc" id="pSg"></em></div>
 </div>
 <div class="trk" id="trk"></div>
 <div class="ticks" id="ticks"></div>
-<div class="leg"><span><i id="lgRun"></i>обычная работа</span><span><i id="lgTop" style="opacity:.42"></i>пик работы</span><span><i style="background:#fff;width:3px"></i>бросок</span><span><i style="border-left:2px dashed var(--y);width:2px;border-radius:0"></i>предел подключения</span><span><i style="background:rgba(255,171,31,.4)"></i>5,5–6 кВт кратковременно</span></div>
+<div class="leg"><span><i id="lgRun"></i>обычная работа</span><span><i id="lgTop" style="opacity:.42"></i>пик работы</span><span id="lgSg"><i style="background:#fff;width:3px"></i>бросок</span><span><i style="border-left:2px dashed var(--y);width:2px;border-radius:0"></i>предел подключения</span><span><i style="background:rgba(255,171,31,.4)"></i>5,5–6 кВт кратковременно</span></div>
 <ul class="cond" id="cond"></ul>
 <p class="fuel" id="fuel"></p>
 </section>
@@ -330,9 +336,10 @@ h2{font-size:21px;margin:18px 0 8px}
 </ol></details>
 <details class="card fold"><summary><h2>Как считает калькулятор</h2></summary><ul>
 <li><b>Обычная работа</b>: сумма того, что приборы берут обычно.</li>
-<li><b>Пик работы</b>: все отмеченные приборы одновременно на максимуме, например бойлер греет, а кондиционер выходит на режим.</li>
-<li><b>Бросок</b>: пик остальных плюс самый большой пусковой бросок одного прибора. Длится доли секунды.</li>
+<li><b>Пик работы</b>: все отмеченные приборы одновременно на своём максимуме во время работы, например холодильник в оттайке, а кондиционер в первые минуты после включения. Длится минуты.</li>
+<li><b>Бросок при включении</b>: в момент включения кофемашина и микроволновка на доли секунды берут больше, чем потом в работе. Калькулятор складывает пик остальных приборов и самый большой такой бросок. У остальных приборов броска сверх пика нет, поэтому цифра «Бросок» появляется, только когда отмечена кофемашина или микроволновка. Генератор выдерживает такие доли секунды до 6 кВт.</li>
 <li><b>Предел</b>: меньшее из номинала 5,5 кВт и того, что выдерживает подключение.</li>
+<li><b>Проценты в табло</b>: обычная работа и пик в процентах от предела подключения. В режиме «Дом + удлинитель» берётся самая нагруженная часть: розетка дома, удлинитель или генератор целиком. Бросок в процентах от максимума генератора 6 кВт. Выше 90% цифра жёлтая, выше 100% красная.</li>
 <li>Холодильник и кондиционер включаются сами по термостату. Если они отмечены, в пике считаю их на максимуме. Если не отмечены, а дом на генераторе через рубильник, калькулятор напомнит о них. Холодильник и роутер отмечены с самого начала: они в сети всегда.</li>
 <li>Считается активная мощность, в ваттах. У микроволновки, кондиционера, компьютера и светодиодных ламп полная мощность больше активной, насколько, в их документах не указано (оценка). Поэтому при запасе меньше 10% калькулятор предупреждает.</li>
 <li><b>Бензин</b>, оценка, точность около ±20%: в эко-режиме 0,55 л/ч + 0,42 л/ч на каждый кВт, без эко 1,0 + 0,34. По паспорту на номинале 375 г на кВт·ч, около 2,8 л/ч на 5,5 кВт, но эта цифра в паспорте одна на всю серию от 1,1 до 8 кВт (табл. 2). Холостой ход в эко 0,5–0,7 л/ч, источники в блоке про паузы.</li>
@@ -476,11 +483,14 @@ if(!st.eco&&!high.length&&!busy&&top<=lim)add('ok','Можно включить 
 }
 const tight=G.filter(c=>c.items.length||!c.g).map(c=>({c,m:c.w-sum(c.items,'top')})).sort((a,b)=>a.m-b.m)[0];
 const lv=!sel.length?'idle':I.some(x=>x.l==='no')?'no':I.some(x=>x.l==='edge')?'edge':'ok';
-const VD={idle:'Выберите приборы',ok:'Можно',edge:'Можно, с условиями',no:'Нельзя'};
+const VD={idle:'Выберите приборы',ok:'Можно',edge:'Можно',no:'Нельзя'};
 const col={idle:'var(--pmute)',ok:'var(--ok)',edge:'var(--edge)',no:'var(--no)'}[lv];
 $('vd').className='vd '+lv;$('vd').textContent=VD[lv];
-$('why').textContent=!sel.length?'Отметьте, что хотите включить одновременно.':lv==='ok'?`Всё в пределах: запас ${kw(Math.max(0,tight.m))} до предела ${tight.c.n}.`:'Смотрите условия ниже.';
+$('why').textContent=!sel.length?'Отметьте, что хотите включить одновременно.':lv==='ok'?`Всё в пределах: запас ${kw(Math.max(0,tight.m))} до предела ${tight.c.n}.`:lv==='edge'?'Прочитайте подсказки ниже.':'Смотрите условия ниже.';
 $('fRun').textContent=kw(run);$('fTop').textContent=kw(top);$('fSg').textContent=kw(sg);
+const grp=G.filter(c=>c.items.length||!c.g),pctOf=f=>Math.max(...grp.map(c=>sum(c.items,f)/c.w*100)),pRun=Math.round(pctOf('run')),pTop=Math.round(pctOf('top')),pSg=Math.round(sg/GEN.max*100),pcl=p=>p>100?'pc x':p>90?'pc w':'pc',has=sel.length>0;
+$('pRun').textContent=has?`${pRun}% от предела`:'';$('pRun').className=pcl(pRun);$('pTop').textContent=has?`${pTop}% от предела`:'';$('pTop').className=pcl(pTop);$('pSg').textContent=has?`${pSg}% от 6 кВт`:'';$('pSg').className=pcl(pSg);
+const showSg=sg>top;$('fSgBox').hidden=!showSg;$('lgSg').hidden=!showSg;$('figs').classList.toggle('two',!showSg);
 const P=w=>Math.min(100,w/GEN.scale*100);
 $('trk').innerHTML=`<div class="z short" style="left:${P(GEN.rated)}%;width:${P(GEN.max)-P(GEN.rated)}%"></div><div class="z over" style="left:${P(GEN.max)}%;right:0"></div><div class="bar top" style="width:${P(top)}%;background:${col}"></div><div class="bar" style="width:${P(run)}%;background:${col}"></div><div class="ln" style="left:${P(GEN.rated)}%"></div><div class="ln" style="left:${P(GEN.max)}%"></div>${lim<GEN.rated?`<div class="ln lim" style="left:${P(lim)}%"></div>`:''}${sg>top?`<div class="ln sg" style="left:calc(${P(sg)}% - 1px)"></div>`:''}`;
 $('lgRun').style.background=col;$('lgTop').style.background=col;
@@ -498,7 +508,7 @@ N.push(`Заправлять можно только заглушённый и �
 $('idleNotes').innerHTML=N.map(t=>`<li>${esc(t)}</li>`).join('')}
 $('fuel').innerHTML=`Бензин в среднем: около ${nf(lph,1)} л/ч (${CAL?'по вашему замеру':'оценка ±20%'}), полного бака 8 л хватит примерно на ${nf(GEN.tank/lph,1)} ч.${lphAll-lph>=0.05?` Пока все отмеченные приборы работают одновременно: ${nf(lphAll,1)} л/ч.`:''} <a href="#meas">${CAL?'Мой замер':'Уточнить своим замером'}</a>`;
 measPrev();
-$('b2d').style.background=col;$('b2t').textContent=VD[lv];$('b2n').textContent=`${nf(top/1000,2)} / ${nf(lim/1000,2)} кВт`;
+$('b2d').style.background=col;$('b2t').textContent=VD[lv];$('b2n').textContent=sel.length?`обычно ${pRun}% · пик ${pTop}%`:'0%';
 $('ecoT').textContent=st.eco?'включён':'выключен';
 }
 $('ticks').innerHTML=[0,1,2,3,4,5,6,7].map(v=>`<span style="left:${v/7*100}%;${v===0?'transform:none':v===7?'transform:translateX(-100%)':''}">${v}</span>`).join('');
