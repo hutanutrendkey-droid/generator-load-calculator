@@ -195,6 +195,21 @@ h2{font-size:21px;margin:18px 0 8px}
 }
 @media(prefers-reduced-motion:reduce){.bar,.sw input,.sw input::after,.bar2{transition:none}}
 @media(max-width:340px){.figs b{font-size:18px}}
+@media(max-width:900px){
+.bar2{display:block;padding:10px 16px calc(12px + env(safe-area-inset-bottom));font:700 16px/1.2 'Roboto Condensed',sans-serif}
+.b2h{display:flex;justify-content:space-between;align-items:center;font-size:24px;white-space:nowrap}
+.b2h .d{width:14px;height:14px}
+.b2h .go{font-size:14px;color:var(--pmute);font-weight:400}
+.b2m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
+.b2l{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:15px;color:var(--pmute)}
+.b2l b{font-size:30px;line-height:1;color:var(--pink)}.b2l b.w{color:var(--edge)}.b2l b.x{color:var(--no)}
+.b2k{height:10px;background:var(--pan2);border-radius:5px;overflow:hidden;margin:5px 0 4px}
+.b2k i{display:block;height:100%;width:0;border-radius:5px;background:var(--ok);transition:width .2s}
+.b2c small{display:block;font-size:14px;font-weight:400;color:var(--pmute)}
+.b2f{margin-top:9px;padding-top:8px;border-top:1px solid var(--pan2);font-size:16px;color:var(--pink);white-space:normal}
+.b2f b{color:var(--y);white-space:nowrap}
+.info{padding-bottom:calc(190px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.b2k i{transition:none}}
 </style>
 </head>
 <body>
@@ -349,7 +364,7 @@ h2{font-size:21px;margin:18px 0 8px}
 <p class="hint">Источники по генератору: <a href="https://huter.su/invertornyy-generator-dn-a7-5i-grey-huter/">страница модели и паспорт, ред. 3.1</a> (huter.su, кнопка «Скачать паспорт»), <a href="https://www.ozon.ru/product/4855158580/">карточка Ozon</a> (две розетки 16 А).</p></details>
 </section>
 
-<div class="bar2" id="bar2" role="button" tabindex="0" aria-label="Показать итог и условия"><span><i class="d" id="b2d"></i><span id="b2t">Выберите приборы</span></span><span><span id="b2n">0 Вт</span><span class="go" aria-hidden="true">▲</span></span></div>
+<div class="bar2" id="bar2" role="button" tabindex="0" aria-label="Показать итог и условия"><div class="b2h"><span><i class="d" id="b2d"></i><span id="b2t">Выберите приборы</span></span><span class="go" aria-hidden="true">подробнее ▲</span></div><div class="b2m"><div class="b2c"><div class="b2l"><span>Обычно</span><b id="b2r">0%</b></div><div class="b2k"><i id="b2rb"></i></div><small id="b2rk">0 Вт</small></div><div class="b2c"><div class="b2l"><span>Пик</span><b id="b2p">0%</b></div><div class="b2k"><i id="b2pb"></i></div><small id="b2pk">0 Вт</small></div></div><div class="b2f" id="b2f"></div></div>
 
 <script>
 {
@@ -508,7 +523,9 @@ N.push(`Заправлять можно только заглушённый и �
 $('idleNotes').innerHTML=N.map(t=>`<li>${esc(t)}</li>`).join('')}
 $('fuel').innerHTML=`Бензин в среднем: около ${nf(lph,1)} л/ч (${CAL?'по вашему замеру':'оценка ±20%'}), полного бака 8 л хватит примерно на ${nf(GEN.tank/lph,1)} ч.${lphAll-lph>=0.05?` Пока все отмеченные приборы работают одновременно: ${nf(lphAll,1)} л/ч.`:''} <a href="#meas">${CAL?'Мой замер':'Уточнить своим замером'}</a>`;
 measPrev();
-$('b2d').style.background=col;$('b2t').textContent=VD[lv];$('b2n').textContent=sel.length?`обычно ${pRun}% · пик ${pTop}%`:'0%';
+$('b2d').style.background=col;$('b2t').textContent=VD[lv];
+for(const [k,p,w] of [['r',pRun,run],['p',pTop,top]]){const v=has?p:0;$('b2'+k).textContent=v+'%';$('b2'+k).className=v>100?'x':v>90?'w':'';const b=$('b2'+k+'b');b.style.width=Math.min(100,v)+'%';b.style.background=v>100?'var(--no)':v>90?'var(--edge)':'var(--ok)';$('b2'+k+'k').textContent=kw(w)}
+$('b2f').innerHTML=`${has?'Бензин':'Без нагрузки'} <b>${nf(lph,1)} л/ч</b> · бака на <b>${nf(GEN.tank/lph,1)} ч</b>${CAL?' (замер)':''}`;
 $('ecoT').textContent=st.eco?'включён':'выключен';
 }
 $('ticks').innerHTML=[0,1,2,3,4,5,6,7].map(v=>`<span style="left:${v/7*100}%;${v===0?'transform:none':v===7?'transform:translateX(-100%)':''}">${v}</span>`).join('');
